@@ -41,20 +41,20 @@ ModernUI3 tracks both its own release maturity and the upstream `bp2008/ui3` bas
 
 <table>
   <tr>
-    <td align="center" width="50%"><img src="docs/screenshots/screenshot-1.png" alt="Screenshot 1" /></td>
-    <td align="center" width="50%"><img src="docs/screenshots/screenshot-2.png" alt="Screenshot 2" /></td>
+    <td align="center" width="50%"><img src="docs/screenshots/screenshot-1.jpg" alt="Cyber-Lens Login Screen" width="300" /></td>
+    <td align="center" width="50%"><img src="docs/screenshots/screenshot-2.jpg" alt="Cameras Grid and Controls Drawer" width="300" /></td>
   </tr>
   <tr>
-    <td align="center" width="50%"><img src="docs/screenshots/screenshot-3.png" alt="Screenshot 3" /></td>
-    <td align="center" width="50%"><img src="docs/screenshots/screenshot-4.png" alt="Screenshot 4" /></td>
+    <td align="center" width="50%"><img src="docs/screenshots/screenshot-3.jpg" alt="Main Menu and Multi-Track Timeline" width="300" /></td>
+    <td align="center" width="50%"><img src="docs/screenshots/screenshot-4.jpg" alt="Alerts View and AI Detection Badges" width="300" /></td>
   </tr>
   <tr>
-    <td align="center" width="50%"><img src="docs/screenshots/screenshot-5.png" alt="Screenshot 5" /></td>
-    <td align="center" width="50%"><img src="docs/screenshots/screenshot-6.png" alt="Screenshot 6" /></td>
+    <td align="center" width="50%"><img src="docs/screenshots/screenshot-5.jpg" alt="Light Mode Timeline and Zoom Pad" width="300" /></td>
+    <td align="center" width="50%"><img src="docs/screenshots/screenshot-6.jpg" alt="Export Status Oscilloscope Beam" width="300" /></td>
   </tr>
   <tr>
-    <td align="center" width="50%"><img src="docs/screenshots/screenshot-7.png" alt="Screenshot 7" /></td>
-    <td align="center" width="50%"><img src="docs/screenshots/screenshot-8.png" alt="Screenshot 8" /></td>
+    <td align="center" width="50%"><img src="docs/screenshots/screenshot-7.jpg" alt="UI Settings and WebGPU Video Player" width="300" /></td>
+    <td align="center" width="50%"><img src="docs/screenshots/screenshot-8.jpg" alt="Update Checker and Release Notes" width="300" /></td>
   </tr>
 </table>
 
@@ -178,7 +178,7 @@ ModernUI3/
 ├── applet/
 │   └── modernui3/             # Auth-exempt PWA manifest, 21 Cyber Eye logos, icons, login-theme.css & login-theme.js
 ├── docs/
-│   └── screenshots/           # 8 screenshot placeholders (screenshot-1.png .. screenshot-8.png)
+│   └── screenshots/           # 8 application screenshots (screenshot-1.jpg .. screenshot-8.jpg)
 ├── modernui3/
 │   ├── ui3.js                 # Core UI3 application, ModernUIController, and WebGPU player
 │   ├── ui3.css                # Cyber-Slate dark/light scoped styles & design tokens
