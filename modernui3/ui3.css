@@ -14321,7 +14321,7 @@ html.modern-ui3 .biUpdChangelogLink:hover
 html.modern-ui3 .modern-badge-counter,
 body.modern-ui3 .modern-badge-counter
 {
-	display: inline-flex !important;
+	display: inline-flex;
 	align-items: center !important;
 	justify-content: center !important;
 	min-width: 14px !important;

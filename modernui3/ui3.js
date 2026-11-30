@@ -6836,8 +6836,9 @@ function ModernUIController()
 			OnChange_ui3_topbar_theme_toggle_show();
 		}
 		// Sync Alerts Count
-		var alertCountText = $("#open_alerts_btn .notificationCounter").text().trim();
-		var countVal = parseInt(alertCountText) || 0;
+		var showAlertCounter = typeof settings !== "undefined" && settings.ui3_topbar_alerts_shortcut_counter === "1";
+		var alertCountText = showAlertCounter ? $("#open_alerts_btn .notificationCounter").text().trim() : "";
+		var countVal = showAlertCounter ? (parseInt(alertCountText) || 0) : 0;
 		if (_lastAlertCount !== countVal)
 		{
 			_lastAlertCount = countVal;
@@ -6845,14 +6846,14 @@ function ModernUIController()
 			{
 				$alertsCounter.text(countVal);
 				if (countVal > 0)
-					$alertsCounter.show();
+					$alertsCounter.css("display", "");
 				else
 					$alertsCounter.hide();
 			}
 			if ($sidebarAlertBadge && $sidebarAlertBadge.length > 0)
 			{
 				if (countVal > 0)
-					$sidebarAlertBadge.text(countVal).show();
+					$sidebarAlertBadge.text(countVal).css("display", "");
 				else
 					$sidebarAlertBadge.hide();
 			}
@@ -48242,6 +48243,8 @@ function OnChange_ui3_topbar_alerts_confirmed_shortcut_show()
 }
 function OnChange_ui3_topbar_alerts_shortcut_counter()
 {
+	if (typeof modernUI3 !== "undefined" && modernUI3 && typeof modernUI3.syncDynamicState === "function")
+		modernUI3.syncDynamicState();
 	statusLoader.LoadStatus();
 }
 function OnChange_ui3_topbar_warnings_counter()

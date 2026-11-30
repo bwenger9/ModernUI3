@@ -101,8 +101,8 @@
 		})();
 	</script>
 	<meta http-equiv="X-UA-Compatible" content="IE=edge" />
-	<link rel="icon" id="ui3launcher1" href="applet/modernui3/logos/launcher-icon48.png?v=1.350.4">
-	<link rel="apple-touch-icon" id="ui3launcher2" href="applet/modernui3/logos/launcher-icon256_ios.webp?v=1.350.4">
+	<link rel="icon" id="ui3launcher1" href="applet/modernui3/logos/launcher-icon48.png?v=1.350.5">
+	<link rel="apple-touch-icon" id="ui3launcher2" href="applet/modernui3/logos/launcher-icon256_ios.webp?v=1.350.5">
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 	<meta name="apple-mobile-web-app-capable" content="yes"> <!--iOS Safari-->
 	<meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -237,7 +237,7 @@
 		function isUrlPathBad(b) { const c = /^[A-Za-z0-9=_-]+$/; try { const a = (new URL(b)).pathname.slice(1); return 20 < a.length && c.test(a) } catch (a) { return !1 } };
 	</script>
 	<script type="text/javascript">
-		var ui_version = "1.350.4";
+		var ui_version = "1.350.5";
 		var bi_version = "%%VERSION%%";
 		var appPath_raw = "%%VIRTDIR%%";
 		var local_bi_session = "%%SESSION%%";
@@ -667,7 +667,7 @@
 						<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
 						<path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
 					</svg>
-					<span class="modern-badge-counter" id="modern-alerts-counter">0</span>
+					<span class="modern-badge-counter" id="modern-alerts-counter" style="display: none;">0</span>
 				</button>
 				<button type="button" id="modern-btn-allclips" class="modern-tool-btn disabledBySetting" style="display: none;" onclick="if(typeof clipLoader!=='undefined')clipLoader.LoadView('all');" title="Open All Clips" aria-label="Open All Clips">
 					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="5" rx="1"></rect><rect x="2" y="10" width="20" height="5" rx="1"></rect><rect x="2" y="17" width="20" height="5" rx="1"></rect></svg>
@@ -1170,9 +1170,9 @@
 		<div>
 			UI3 version <span id="ui_version_label"></span>, Blue Iris version: <span id="bi_version_label"></span>
 			<picture class="about_icon">
-				<source srcset="applet/modernui3/logos/overlay96.webp?v=1.350.4" type="image/webp">
-				<source srcset="applet/modernui3/logos/overlay96.png?v=1.350.4" type="image/png">
-				<img class="about_icon" src="applet/modernui3/logos/overlay96.png?v=1.350.4" alt="Blue Iris" loading="lazy">
+				<source srcset="applet/modernui3/logos/overlay96.webp?v=1.350.5" type="image/webp">
+				<source srcset="applet/modernui3/logos/overlay96.png?v=1.350.5" type="image/png">
+				<img class="about_icon" src="applet/modernui3/logos/overlay96.png?v=1.350.5" alt="Blue Iris" loading="lazy">
 			</picture>
 		</div>
 		<div class="section">UI3 is a web interface for <a target="_blank" href="http://blueirissoftware.com/">Blue Iris</a>.</div>
