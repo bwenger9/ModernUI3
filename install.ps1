@@ -17,28 +17,48 @@
     Also injects ModernUI3's Cyber-Lens theme hooks into stock login.htm via
     fenced HTML blocks and installs favicon.ico / BlueIris.png after backing
     up stock files to *.modernui3.bak. Note that Blue Iris updates overwrite
-    login.htm; re-run with -ThemeLogin after updating Blue Iris to reapply.
+    login.htm; re-run with -ThemeLogin after updating Blue Iris to reapply, or
+    add -AutoReapply to automate it via Windows Task Scheduler.
+
+.PARAMETER AutoReapply
+    When used with -ThemeLogin, registers a Windows Scheduled Task
+    (ModernUI3-AutoReapply) running as SYSTEM that checks every
+    AutoReapplyIntervalMinutes (and at startup) and silently reapplies the
+    login theme, root icons, and redirect shim if overwritten by a Blue Iris
+    update.
+
+.PARAMETER AutoReapplyIntervalMinutes
+    Check interval in minutes for the ModernUI3-AutoReapply Scheduled Task
+    (1-1440, default: 10).
 
 .PARAMETER Uninstall
-    Removes ModernUI3 files, strips the fenced redirect block from ui3-local-overrides.js
-    (preserving any user overrides), and restores any *.modernui3.bak backups.
+    Removes ModernUI3 files, removes any ModernUI3-AutoReapply Scheduled Task
+    and %ProgramData%\ModernUI3 helper script, strips the fenced redirect
+    block from ui3-local-overrides.js (preserving any user overrides), and
+    restores any *.modernui3.bak backups.
 #>
 [CmdletBinding()]
 param(
     [string]$TargetPath,
     [switch]$ThemeLogin,
+    [switch]$AutoReapply,
+    [ValidateRange(1, 1440)]
+    [int]$AutoReapplyIntervalMinutes = 10,
     [switch]$Uninstall
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-$BeginMarker    = '// === BEGIN MODERNUI3 REDIRECT ==='
-$EndMarker      = '// === END MODERNUI3 REDIRECT ==='
-$LoginHeadBegin = '<!-- === BEGIN MODERNUI3 LOGIN HEAD === -->'
-$LoginHeadEnd   = '<!-- === END MODERNUI3 LOGIN HEAD === -->'
-$LoginBodyBegin = '<!-- === BEGIN MODERNUI3 LOGIN BODY === -->'
-$LoginBodyEnd   = '<!-- === END MODERNUI3 LOGIN BODY === -->'
+$BeginMarker           = '// === BEGIN MODERNUI3 REDIRECT ==='
+$EndMarker             = '// === END MODERNUI3 REDIRECT ==='
+$LoginHeadBegin        = '<!-- === BEGIN MODERNUI3 LOGIN HEAD === -->'
+$LoginHeadEnd          = '<!-- === END MODERNUI3 LOGIN HEAD === -->'
+$LoginBodyBegin        = '<!-- === BEGIN MODERNUI3 LOGIN BODY === -->'
+$LoginBodyEnd          = '<!-- === END MODERNUI3 LOGIN BODY === -->'
+$AutoReapplyTaskName   = 'ModernUI3-AutoReapply'
+$AutoReapplyDir        = Join-Path $env:ProgramData 'ModernUI3'
+$AutoReapplyScriptPath = Join-Path $AutoReapplyDir 'reapply-login-theme.ps1'
 
 function Resolve-NormalizedPath {
     param([Parameter(Mandatory = $true)][string]$Path)
@@ -200,7 +220,7 @@ function Get-ModernUI3Version {
     if ($m.Success) {
         return $m.Groups[1].Value
     }
-    return '1.350.5'
+    return '1.350.6'
 }
 
 function Install-LoginTheme {
@@ -308,7 +328,78 @@ function Uninstall-LoginTheme {
     return 'stripped-blocks'
 }
 
+function Install-AutoReapplyTask {
+    param(
+        [Parameter(Mandatory = $true)][string]$SourceScriptPath,
+        [Parameter(Mandatory = $true)][string]$DestRoot,
+        [Parameter(Mandatory = $true)][int]$IntervalMinutes
+    )
+
+    if (-not (Test-Path -LiteralPath $AutoReapplyDir -PathType Container)) {
+        New-Item -ItemType Directory -Path $AutoReapplyDir -Force | Out-Null
+    }
+    Copy-Item -LiteralPath $SourceScriptPath -Destination $AutoReapplyScriptPath -Force
+
+    $taskArgs = '-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File "{0}" -TargetPath "{1}"' -f $AutoReapplyScriptPath, $DestRoot
+    $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument $taskArgs
+
+    $tStartup = New-ScheduledTaskTrigger -AtStartup
+    $tStartup.Delay = 'PT1M'
+
+    $tRepeat = New-ScheduledTaskTrigger -Once -At ((Get-Date).AddMinutes(1)) -RepetitionInterval (New-TimeSpan -Minutes $IntervalMinutes)
+    $tRepeat.Repetition.StopAtDurationEnd = $false
+
+    $principal = New-ScheduledTaskPrincipal -UserId 'NT AUTHORITY\SYSTEM' -LogonType ServiceAccount -RunLevel Highest
+    $settings = New-ScheduledTaskSettingsSet `
+        -AllowStartIfOnBatteries `
+        -DontStopIfGoingOnBatteries `
+        -StartWhenAvailable `
+        -MultipleInstances IgnoreNew `
+        -Hidden `
+        -ExecutionTimeLimit (New-TimeSpan -Minutes 2)
+
+    Register-ScheduledTask `
+        -TaskName $AutoReapplyTaskName `
+        -Action $action `
+        -Trigger @($tStartup, $tRepeat) `
+        -Principal $principal `
+        -Settings $settings `
+        -Description 'Automatically reapplies ModernUI3 login theme, icons, and redirect shim if overwritten by a Blue Iris update.' `
+        -Force | Out-Null
+}
+
+function Uninstall-AutoReapplyTask {
+    $removedTask = $false
+    $removedScript = $false
+
+    $existingTask = Get-ScheduledTask -TaskName $AutoReapplyTaskName -ErrorAction SilentlyContinue
+    if ($existingTask) {
+        Unregister-ScheduledTask -TaskName $AutoReapplyTaskName -Confirm:$false
+        $removedTask = $true
+    }
+
+    if (Test-Path -LiteralPath $AutoReapplyScriptPath -PathType Leaf) {
+        Remove-Item -LiteralPath $AutoReapplyScriptPath -Force
+        $removedScript = $true
+    }
+
+    if (Test-Path -LiteralPath $AutoReapplyDir -PathType Container) {
+        $remaining = @(Get-ChildItem -LiteralPath $AutoReapplyDir -Force -ErrorAction SilentlyContinue)
+        if ($remaining.Count -eq 0) {
+            Remove-Item -LiteralPath $AutoReapplyDir -Force
+        }
+    }
+
+    if ($removedTask) { return 'removed' }
+    if ($removedScript) { return 'script-only' }
+    return 'not-present'
+}
+
 try {
+    if ($AutoReapply -and -not $ThemeLogin -and -not $Uninstall) {
+        throw 'Use -AutoReapply together with -ThemeLogin (core ModernUI3 files already survive Blue Iris updates automatically).'
+    }
+
     $repoRoot = Resolve-NormalizedPath $PSScriptRoot
     $resolution = Resolve-InstallTarget -ExplicitPath $TargetPath -RepoRoot $repoRoot
     $destRoot = $resolution.Path
@@ -347,6 +438,12 @@ try {
 
     if ($Uninstall) {
         Write-Host "Uninstalling ModernUI3 from '$destRoot'..." -ForegroundColor Cyan
+
+        $autoReapplyResult = Uninstall-AutoReapplyTask
+        switch ($autoReapplyResult) {
+            'removed'     { Write-Host "  Removed Scheduled Task '$AutoReapplyTaskName' and helper script" }
+            'script-only' { Write-Host "  Removed $AutoReapplyScriptPath" }
+        }
 
         foreach ($rel in @('modernui3.htm', 'modernui3', 'applet\modernui3')) {
             $p = Join-Path $destRoot $rel
@@ -389,10 +486,11 @@ try {
     }
 
     # Verify source payload exists in repo
-    $srcModernHtm = Join-Path $repoRoot 'modernui3.htm'
-    $srcModernDir = Join-Path $repoRoot 'modernui3'
-    $srcShim      = Join-Path $repoRoot 'modernui3\redirect-shim.js'
-    $srcAppletDir = Join-Path $repoRoot 'applet\modernui3'
+    $srcModernHtm     = Join-Path $repoRoot 'modernui3.htm'
+    $srcModernDir     = Join-Path $repoRoot 'modernui3'
+    $srcShim          = Join-Path $repoRoot 'modernui3\redirect-shim.js'
+    $srcAppletDir     = Join-Path $repoRoot 'applet\modernui3'
+    $srcReapplyScript = Join-Path $repoRoot 'scripts\reapply-login-theme.ps1'
 
     foreach ($req in @($srcModernHtm, $srcModernDir, $srcShim, $srcAppletDir)) {
         if (-not (Test-Path -LiteralPath $req)) {
@@ -451,7 +549,19 @@ try {
             Copy-Item -LiteralPath $srcPath -Destination $dstPath -Force
             Write-Host "  Applied $($pair.Dst)"
         }
-        Write-Host "  [NOTE] Blue Iris updates overwrite login.htm; re-run with -ThemeLogin after BI updates to reapply." -ForegroundColor Yellow
+        if ($AutoReapply) {
+            if (-not (Test-Path -LiteralPath $srcReapplyScript -PathType Leaf)) {
+                throw "Required auto-reapply script is missing: '$srcReapplyScript'"
+            }
+            Install-AutoReapplyTask -SourceScriptPath $srcReapplyScript -DestRoot $destRoot -IntervalMinutes $AutoReapplyIntervalMinutes
+            Write-Host "  Registered Scheduled Task '$AutoReapplyTaskName' (every $AutoReapplyIntervalMinutes min + startup, as SYSTEM)" -ForegroundColor Green
+            Write-Host "  Installed helper script -> $AutoReapplyScriptPath"
+        } elseif ((Test-Path -LiteralPath $AutoReapplyScriptPath -PathType Leaf) -and (Test-Path -LiteralPath $srcReapplyScript -PathType Leaf)) {
+            Copy-Item -LiteralPath $srcReapplyScript -Destination $AutoReapplyScriptPath -Force
+            Write-Host "  Refreshed existing auto-reapply helper script -> $AutoReapplyScriptPath"
+        } else {
+            Write-Host "  [NOTE] Blue Iris updates overwrite login.htm; re-run with -ThemeLogin after BI updates to reapply (or pass -AutoReapply to automate it)." -ForegroundColor Yellow
+        }
     }
 
     Write-Host ""

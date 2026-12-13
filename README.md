@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-v1.350.5-00E5FF.svg" alt="Version v1.350.5" />
+  <img src="https://img.shields.io/badge/version-v1.350.6-00E5FF.svg" alt="Version v1.350.6" />
   <img src="https://img.shields.io/badge/license-LGPL--3.0-2563EB.svg" alt="License LGPL-3.0" />
   <img src="https://img.shields.io/badge/base%20UI3-350-1E293B.svg" alt="Base UI3 350" />
   <img src="https://img.shields.io/badge/Blue%20Iris-v5.x%20%7C%20v6.x-2563EB.svg" alt="Blue Iris v5 / v6" />
@@ -145,6 +145,14 @@ Backs up local stock `login.htm`, `favicon.ico`, and `BlueIris.png` to `*.modern
 powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -TargetPath "C:\Program Files\Blue Iris\www" -ThemeLogin
 ```
 
+#### Optional: Auto-Reapply After Blue Iris Updates (`-AutoReapply`)
+
+Because Blue Iris program updates overwrite `login.htm` and root icons, you can add `-AutoReapply` to register a lightweight Scheduled Task (`ModernUI3-AutoReapply`) running as `SYSTEM` at startup and every 10 minutes (configurable with `-AutoReapplyIntervalMinutes`) using a self-contained helper copied to `%ProgramData%\ModernUI3\reapply-login-theme.ps1`. It exits immediately with zero disk writes unless Blue Iris overwrote `login.htm` or the root icons:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -TargetPath "C:\Program Files\Blue Iris\www" -ThemeLogin -AutoReapply
+```
+
 ### Upgrading After Pulling Updates
 
 Run in **PowerShell as Administrator**:
@@ -159,11 +167,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -TargetPath "C
 
 ### After a Blue Iris Program Update
 * Your main ModernUI3 installation (`modernui3.htm`, `modernui3\`, `applet\modernui3\`, and `ui3\ui3-local-overrides.js`) survives Blue Iris updates automatically — `/` continues routing straight to ModernUI3 while stock `ui3.htm` and `ui3\` receive Blue Iris's updates cleanly.
-* If you use `-ThemeLogin`, Blue Iris installers overwrite `login.htm` and root icons, so re-run `install.ps1 ... -ThemeLogin` in **PowerShell as Administrator** once after updating Blue Iris to re-inject the theme onto the updated `login.htm`.
+* If you use `-ThemeLogin` without `-AutoReapply`, Blue Iris installers overwrite `login.htm` and root icons, so re-run `install.ps1 ... -ThemeLogin` in **PowerShell as Administrator** once after updating Blue Iris to re-inject the theme onto the updated `login.htm`. If `-AutoReapply` is enabled, the `ModernUI3-AutoReapply` Scheduled Task reapplies it automatically.
 
 ### Clean Uninstall
 
-Removes `modernui3.htm`, `modernui3\`, `applet\modernui3\`, strips only the fenced ModernUI3 block from `ui3\ui3-local-overrides.js` (preserving any custom user overrides), and restores all `*.modernui3.bak` backups. Run in **PowerShell as Administrator**:
+Removes `modernui3.htm`, `modernui3\`, `applet\modernui3\`, removes any `ModernUI3-AutoReapply` Scheduled Task and `%ProgramData%\ModernUI3` helper script, strips only the fenced ModernUI3 block from `ui3\ui3-local-overrides.js` (preserving any custom user overrides), and restores all `*.modernui3.bak` backups. Run in **PowerShell as Administrator**:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -TargetPath "C:\Program Files\Blue Iris\www" -Uninstall
@@ -192,6 +200,8 @@ ModernUI3/
 │   ├── icons.svg              # Vector icon definitions
 │   ├── libs-ui3.js / .css     # Core UI3 runtime libraries & dialog/toast styling
 │   └── help/                  # UI3 help pages & assets
+├── scripts/
+│   └── reapply-login-theme.ps1 # Self-contained Scheduled Task helper for -ThemeLogin -AutoReapply
 ├── install.ps1                # Side-by-side installer, fenced login injector, and uninstaller (run as Administrator)
 ├── LICENSE                    # GNU Lesser General Public License v3.0 (LGPL-3.0)
 ├── modernui3.htm              # Main ModernUI3 application entry (Blue Iris server tokens)
