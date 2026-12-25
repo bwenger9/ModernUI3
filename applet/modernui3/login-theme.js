@@ -1,6 +1,6 @@
 /* ModernUI3 Cyber-Tech Login Theme Runtime Enhancer */
 (function () {
-	var version = "1.350.6";
+	var version = "1.351.0";
 	try {
 		var cur = document.currentScript;
 		if (cur && cur.src) {

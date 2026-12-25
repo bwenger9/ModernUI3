@@ -220,7 +220,7 @@ function Get-ModernUI3Version {
     if ($m.Success) {
         return $m.Groups[1].Value
     }
-    return '1.350.6'
+    return '1.351.0'
 }
 
 function Install-LoginTheme {
